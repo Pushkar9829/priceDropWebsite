@@ -144,7 +144,10 @@ export const siteApi = {
 
 export const travelApi = {
   get: () => get('/travel'),
-  flights: (origin) => get(`/travel/flights${toQuery({ origin })}`),
+  flights: (origin, destination) => get(`/travel/flights${toQuery({ origin, destination })}`),
+  deals: (params = {}) => get(`/travel/deals${toQuery(params)}`).then(asList),
+  subscribe: (email) => post('/subscribe', { email }),
+  contact: (body) => post('/contact', body),
 };
 
 export const brandApi = {

@@ -1,26 +1,16 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
-import { RequireAdmin, RequireAuth } from './components/Guards';
+import { RequireAdmin } from './components/Guards';
 import { Spinner } from './components/ui';
 import ErrorBoundary from './components/ErrorBoundary';
-import SiteLayout from './components/site/SiteLayout';
-import Home from './pages/site/Home';
-import Search from './pages/site/Search';
-import Product from './pages/site/Product';
-import Deals from './pages/site/Deals';
-import Brand from './pages/site/Brand';
-import Watchlist from './pages/site/Watchlist';
-import Alerts from './pages/site/Alerts';
-import Notifications from './pages/site/Notifications';
-import Account from './pages/site/Account';
 import { Login, Register } from './pages/site/Auth';
-import NotFound from './pages/site/NotFound';
-import { About, AffiliateDisclosure, Privacy, Terms } from './pages/site/Legal';
-import { Offers, StorePage, Stores } from './pages/site/Offers';
-import Travel from './pages/site/Travel';
-import { SiteConfigProvider, useSiteConfig } from './context/SiteConfigContext';
+import { SiteConfigProvider } from './context/SiteConfigContext';
+import TravelShell from './components/travel/TravelShell';
+import Explore from './pages/travel/Explore';
+import { About, Contact, Cookies, Disclaimer, Privacy, Terms } from './pages/travel/Legal';
+import './travel.css';
 
 // Admin console is code-split so shoppers never download it
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
@@ -38,10 +28,18 @@ const AffiliateSettings = lazy(() => import('./pages/admin/Affiliate').then((m) 
 const PartnerStores = lazy(() => import('./pages/admin/Affiliate').then((m) => ({ default: m.PartnerStores })));
 const AffiliateOffers = lazy(() => import('./pages/admin/Affiliate').then((m) => ({ default: m.AffiliateOffers })));
 
-/** A page that exists only while its section is switched on in Admin → Affiliate settings. */
-function Section({ name, children }) {
-  const { sections } = useSiteConfig();
-  return sections[name] === false ? <NotFound /> : children;
+/** The old price-comparison pages now land on the travel home. */
+const OLD_PAGES = ['search', 'products/*', 'deals', 'brands/*', 'offers', 'stores', 'stores/*', 'travel', 'watchlist', 'alerts', 'notifications', 'account'];
+
+function TravelNotFound() {
+  return (
+    <div className="mx-auto max-w-xl px-5 py-24 text-center">
+      <p className="text-sm font-semibold tv-primary">404</p>
+      <h1 className="mt-2 text-3xl font-bold">This page took a different route.</h1>
+      <p className="mt-3 text-sm tv-muted">The link may be old or mistyped.</p>
+      <Link to="/" className="tv-btn tv-btn-primary mt-6">Explore offers</Link>
+    </div>
+  );
 }
 
 function ScrollToTop() {
@@ -78,27 +76,19 @@ export default function App() {
               <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
 
-              <Route element={<SiteLayout />}>
-                <Route index element={<Home />} />
-                <Route path="search" element={<Search />} />
-                <Route path="products/:id" element={<Product />} />
-                <Route path="deals" element={<Deals />} />
-                <Route path="brands/:name" element={<Brand />} />
-                <Route path="offers" element={<Section name="offers"><Offers /></Section>} />
-                <Route path="stores" element={<Section name="stores"><Stores /></Section>} />
-                <Route path="stores/:slug" element={<Section name="stores"><StorePage /></Section>} />
-                <Route path="travel" element={<Section name="travel"><Travel /></Section>} />
-                <Route element={<RequireAuth />}>
-                  <Route path="watchlist" element={<Watchlist />} />
-                  <Route path="alerts" element={<Alerts />} />
-                  <Route path="notifications" element={<Notifications />} />
-                  <Route path="account" element={<Account />} />
-                </Route>
+              <Route element={<TravelShell />}>
+                <Route index element={<Explore />} />
                 <Route path="about" element={<About />} />
+                <Route path="contact" element={<Contact />} />
                 <Route path="privacy" element={<Privacy />} />
                 <Route path="terms" element={<Terms />} />
-                <Route path="affiliate-disclosure" element={<AffiliateDisclosure />} />
-                <Route path="*" element={<NotFound />} />
+                <Route path="cookies" element={<Cookies />} />
+                <Route path="disclaimer" element={<Disclaimer />} />
+                <Route path="affiliate-disclosure" element={<Navigate to="/disclaimer" replace />} />
+                {OLD_PAGES.map((path) => (
+                  <Route key={path} path={path} element={<Navigate to="/" replace />} />
+                ))}
+                <Route path="*" element={<TravelNotFound />} />
               </Route>
 
               <Route path="admin" element={<RequireAdmin />}>
